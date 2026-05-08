@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ペース計算</title>
+    
+    <!-- PWA iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ペース計算">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ペース計算</h1>
+            <p class="subtitle">1kmのタイムから各距離の通過タイムを計算します</p>
+            <button id="theme-toggle" aria-label="テーマ切り替え">🌙</button>
+        </header>
+
+        <main class="main-content">
+            <div id="tab-calc" class="tab-content active">
+            <!-- インストールバナー（対応ブラウザのみ表示） -->
+            <div id="install-banner" class="install-banner hidden">
+                <span class="install-text">アプリとして追加できます</span>
+                <div class="install-actions">
+                    <button id="install-btn">追加</button>
+                    <button id="close-install-btn" class="close-btn" aria-label="閉じる">×</button>
+                </div>
+            </div>
+
+            <div class="card input-section">
+                <div class="input-wrapper">
+                    <input type="text" id="pace-input" inputmode="numeric" placeholder="3:10" autocomplete="off">
+                </div>
+                
+                <div class="adjust-buttons">
+                    <button type="button" data-adj="-5">−5秒</button>
+                    <button type="button" data-adj="-1">−1秒</button>
+                    <button type="button" data-adj="1">＋1秒</button>
+                    <button type="button" data-adj="5">＋5秒</button>
+                </div>
+                
+                <div class="quick-select">
+                    <button type="button">2:50</button>
+                    <button type="button">3:00</button>
+                    <button type="button">3:10</button>
+                    <button type="button">3:20</button>
+                    <button type="button">3:30</button>
+                </div>
+
+                <button id="calc-btn" class="calc-btn">計算する</button>
+
+                <div id="error-message" class="error hidden">エラーメッセージ</div>
+            </div>
+
+            <div id="results" class="results-section hidden">
+                <div class="summary-cards">
+                    <div class="card summary-card">
+                        <span class="label">1kmタイム</span>
+                        <span class="value" id="summary-1km">3:10</span>
+                    </div>
+                    <div class="card summary-card">
+                        <span class="label">100mあたり</span>
+                        <span class="value" id="summary-100m">0:19</span>
+                    </div>
+                </div>
+
+                <div class="card table-card">
+                    <div class="table-header">
+                        <h2>通過タイム</h2>
+                        <div class="segmented-control split-mode-control">
+                            <button type="button" class="seg-btn active" data-mode="100">100m</button>
+                            <button type="button" class="seg-btn" data-mode="400">400m</button>
+                            <button type="button" class="seg-btn" data-mode="450">450m</button>
+                        </div>
+                        <button id="copy-btn">コピー</button>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>距離</th>
+                                <th>タイム</th>
+                            </tr>
+                        </thead>
+                        <tbody id="split-tbody">
+                            <!-- 100m to 1000m -->
+                        </tbody>
+                        <tbody id="long-tbody">
+                            <!-- 1500m to 10000m -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </div><!-- end tab-calc -->
+
+            <div id="tab-stopwatch" class="tab-content">
+                <div class="card stopwatch-card">
+                    <div class="sw-header">
+                        <div class="target-pace-info">
+                            <div class="info-label">設定ペース: <span id="sw-target-pace">--:--</span>/km</div>
+                            <div class="sw-adjust-buttons">
+                                <button type="button" class="sw-adj-btn" data-adj="-5">-5秒</button>
+                                <button type="button" class="sw-adj-btn" data-adj="-1">-1秒</button>
+                                <button type="button" class="sw-adj-btn" data-adj="1">+1秒</button>
+                                <button type="button" class="sw-adj-btn" data-adj="5">+5秒</button>
+                            </div>
+                        </div>
+                        <div class="track-select-wrapper">
+                            <select id="sw-track-select" class="track-select">
+                                <option value="50">50m</option>
+                                <option value="100">100m</option>
+                                <option value="150">150m</option>
+                                <option value="200">200m</option>
+                                <option value="250">250m</option>
+                                <option value="300">300m</option>
+                                <option value="350">350m</option>
+                                <option value="400" selected>400m</option>
+                                <option value="450">450m</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="timer-display" id="sw-timer">00:00.00</div>
+                    <div class="sw-controls">
+                        <button type="button" id="sw-lap-reset-btn" class="sw-btn secondary">ラップ</button>
+                        <button type="button" id="sw-start-stop-btn" class="sw-btn primary">スタート</button>
+                    </div>
+                </div>
+                
+                <div class="card lap-list-card">
+                    <div class="lap-list-header">
+                        <span class="col-lap">Lap</span>
+                        <span class="col-time">タイム</span>
+                        <span class="col-diff">±差分</span>
+                        <span class="col-conv">1km換算</span>
+                    </div>
+                    <div class="lap-list-body" id="sw-lap-list">
+                        <!-- Laps will be injected here -->
+                    </div>
+                </div>
+            </div><!-- end tab-stopwatch -->
+        </main>
+
+        <nav class="bottom-tab-bar">
+            <button type="button" class="tab-btn active" data-target="tab-calc">
+                <span class="tab-icon">⏱️</span>
+                <span class="tab-label">ペース計算</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="tab-stopwatch">
+                <span class="tab-icon">⏳</span>
+                <span class="tab-label">ストップウォッチ</span>
+            </button>
+        </nav>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
